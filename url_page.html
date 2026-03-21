@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body{background:#020617;color:white;font-family:Arial;margin:0}
+.container{display:flex;justify-content:center;align-items:center;height:100vh}
+.box{width:650px;background:#0f172a;padding:40px;border-radius:12px;text-align:center}
+
+h1{font-size:36px;margin-bottom:20px}
+
+input{
+width:100%;
+padding:18px;
+font-size:18px;
+border:none;
+border-radius:8px;
+margin-top:10px
+}
+
+button{
+padding:15px 25px;
+font-size:18px;
+margin-top:15px;
+border:none;
+border-radius:8px;
+background:#22c55e;
+color:white;
+cursor:pointer
+}
+
+.result{
+margin-top:20px;
+font-size:22px;
+}
+
+.report{
+margin-top:15px;
+background:#020617;
+padding:20px;
+border-radius:10px;
+font-size:18px;
+text-align:left;
+}
+
+.nav{
+display:flex;
+justify-content:space-between;
+margin-top:20px
+}
+
+a{color:white;text-decoration:none;font-size:18px}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="box">
+
+<h1>🔗 URL SECURITY CHECK</h1>
+
+<form id="form">
+<input name="url" placeholder="ENTER URL HERE">
+<button>SCAN URL</button>
+</form>
+
+<div id="res" class="result"></div>
+
+<button onclick="see()">SEE REPORT</button>
+
+<div id="fullReport" class="report"></div>
+
+<button onclick="download()">DOWNLOAD REPORT</button>
+
+<div class="nav">
+<span></span>
+<a href="/file">NEXT ➜</a>
+</div>
+
+</div>
+</div>
+
+<script>
+let data=[];
+
+form.onsubmit=async e=>{
+e.preventDefault();
+
+let r=await fetch("/scan_url",{method:"POST",body:new FormData(e.target)});
+let d=await r.json();
+
+res.innerHTML = `
+<b>${d.result}</b> (${d.score}%)<br>
+<b>Threat Level:</b> ${d.level}
+`;
+
+data=[d];
+};
+
+function see(){
+fullReport.innerHTML=data[0].report;
+}
+
+async function download(){
+let r=await fetch("/download",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(data)
+});
+
+let blob=await r.blob();
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="report.docx";
+a.click();
+}
+</script>
+
+</body>
+</html>

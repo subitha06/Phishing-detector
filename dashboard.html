@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body{background:#020617;color:white;font-family:Arial;text-align:center}
+h1{font-size:40px}
+.section{border:2px solid #22c55e;padding:20px;margin:20px}
+input,button{padding:15px;font-size:18px;margin:10px}
+button{background:#22c55e;color:white}
+</style>
+</head>
+
+<body>
+
+<h1>🔐 PHISHING SYSTEM</h1>
+
+<!-- URL -->
+<div class="section">
+<h2>URL CHECK</h2>
+<form id="urlForm">
+<input name="url" placeholder="ENTER URL">
+<button>SCAN</button>
+</form>
+<div id="urlRes"></div>
+<button onclick="seeReport('url')">SEE REPORT</button>
+</div>
+
+<!-- FILE -->
+<div class="section">
+<h2>FILE CHECK</h2>
+<form id="fileForm" enctype="multipart/form-data">
+<input type="file" name="file">
+<button>SCAN FILE</button>
+</form>
+<div id="fileRes"></div>
+<button onclick="seeReport('file')">SEE REPORT</button>
+</div>
+
+<!-- PASSWORD -->
+<div class="section">
+<h2>PASSWORD CHECK</h2>
+<input id="pwd">
+<button onclick="checkPwd()">CHECK</button>
+<div id="pwdRes"></div>
+</div>
+
+<script>
+let lastReport=[];
+
+urlForm.onsubmit=async e=>{
+e.preventDefault();
+let r=await fetch("/scan",{method:"POST",body:new FormData(e.target)});
+let d=await r.json();
+
+urlRes.innerHTML=`${d.result} (${d.score}%)<br>${d.tips}`;
+lastReport=[d];
+};
+
+fileForm.onsubmit=async e=>{
+e.preventDefault();
+let r=await fetch("/scan_file",{method:"POST",body:new FormData(e.target)});
+let d=await r.json();
+
+let out="";
+d.results.forEach(x=>{
+out+=`<p>${x.url} → ${x.result} (${x.score}%)</p>`;
+});
+fileRes.innerHTML=out;
+lastReport=d.results;
+};
+
+function seeReport(){
+let out="";
+lastReport.forEach(x=>{
+out+=`<p>${x.report}</p>`;
+});
+alert(out);
+}
+
+async function checkPwd(){
+let fd=new FormData();
+fd.append("password",pwd.value);
+
+let r=await fetch("/check_password",{method:"POST",body:fd});
+let d=await r.json();
+
+pwdRes.innerHTML=`${d.strength}<br>${d.tips}`;
+}
+</script>
+
+</body>
+</html>
